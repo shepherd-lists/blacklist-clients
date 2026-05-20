@@ -3,8 +3,6 @@
 
 main(_Args) ->
     {ok, List} = shepherd_blacklist:start_link(), % defaults: ario url, 5-min refresh
-    io:format("loaded ~p digests from ~s~n",
-              [shepherd_blacklist:count(List), shepherd_blacklist:url(List)]),
 
     Txid = <<"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA">>,
     case shepherd_blacklist:contains(List, Txid) of
@@ -18,8 +16,6 @@ main(_Args) ->
         url => shepherd_blacklist:hash_url(test),
         refresh_interval_ms => 0 % 0 means no auto-refresh
     }),
-    io:format("loaded ~p digests from ~s~n",
-              [shepherd_blacklist:count(TestList), shepherd_blacklist:url(TestList)]),
 
     TestTxid = <<"DHaCjxGfJfx_LEmRig2MRjG91NJh49CeZq8y7IrWXew">>, % positive test txid
     case shepherd_blacklist:contains(TestList, TestTxid) of

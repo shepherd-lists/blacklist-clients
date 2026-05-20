@@ -6,8 +6,6 @@ use shepherd_blacklist_rs::{FetchHashedBlacklistOptions, HashUrl, fetch_hashed_b
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let list = fetch_hashed_blacklist(FetchHashedBlacklistOptions::default()).await?;
 
-    println!("loaded {} digests from {}", list.count().await, list.url());
-
     let txid = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
     if list.contains(txid).await? {
         println!("{txid}: is blacklisted");
@@ -23,8 +21,6 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         refresh_interval: Duration::ZERO, // ZERO means no auto-refresh
     })
     .await?;
-
-    println!("loaded {} digests from {}", test_list.count().await, test_list.url());
 
     let test_txid = "DHaCjxGfJfx_LEmRig2MRjG91NJh49CeZq8y7IrWXew"; // positive test txid
     if test_list.contains(test_txid).await? {

@@ -46,3 +46,38 @@ pub fn binary_search(sorted: &[u8], needle: &[u8]) -> Result<bool, BlacklistErro
     }
     Ok(false)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const TXIDS: &[&str] = &[
+        "BNttzDav3jHVnNiV7nYbQv-GY0HQ-4XXsdkE5K9ylHQ",
+        "AaZqu_uG0YsBe11rxnFhWZjxZmJ8zVqYxZCgmO5XbgQ",
+        "_FmIo3rRr4WyaUSP_w1d9YMHrPJxAghw5gmcXdKrW8U",
+    ];
+
+    #[test]
+    fn txid_to_digest_roundtrip() {
+        for txid in TXIDS {
+            let raw = URL_SAFE_NO_PAD.decode(txid.as_bytes()).unwrap();
+            let mut hasher = Sha256::new();
+            hasher.update(&raw);
+            let expected: [u8; 32] = hasher.finalize().into();
+            assert_eq!(txid_to_digest(txid).unwrap(), expected);
+        }
+    }
+
+    #[test]
+    fn binary_search_hit_and_miss() {
+        let mut records: Vec<[u8; ENTRY_BYTES]> = TXIDS.iter().map(|t| txid_to_digest(t).unwrap()).collect();
+        records.sort();
+        let blob: Vec<u8> = records.into_iter().flatten().collect();
+
+        for txid in TXIDS {
+            assert!(binary_search(&blob, &txid_to_digest(txid).unwrap()).unwrap());
+        }
+        let absent = txid_to_digest("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA").unwrap();
+        assert!(!binary_search(&blob, &absent).unwrap());
+    }
+}

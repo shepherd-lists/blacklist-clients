@@ -3,6 +3,8 @@
 -module(shepherd_blacklist_srv).
 -behaviour(gen_server).
 
+-include("shepherd_blacklist.hrl").
+
 -export([start_link/1]).
 -export([init/1, handle_call/3, handle_cast/2, handle_info/2, terminate/2, code_change/3]).
 
@@ -30,7 +32,7 @@ init(Opts) ->
     end.
 
 handle_call(blob, _From, S)  -> {reply, S#state.blob, S};
-handle_call(count, _From, S) -> {reply, byte_size(S#state.blob) div shepherd_blacklist_core:entry_bytes(), S};
+handle_call(count, _From, S) -> {reply, byte_size(S#state.blob) div ?ENTRY_BYTES, S};
 handle_call(url, _From, S)   -> {reply, S#state.url, S};
 handle_call({contains, Txid}, _From, S) ->
     Needle = shepherd_blacklist_core:txid_to_digest(Txid),
@@ -74,30 +76,28 @@ cancel_timer(Ref) -> erlang:cancel_timer(Ref), ok.
 
 do_refresh(#state{url = Url, content_digest = Cached} = S) ->
     case http_head(Url) of
+        {error, _} = E -> E;
         {ok, Headers} ->
-            HeadDigest = shepherd_blacklist_digest:verify_blob_response(Headers),
-            case HeadDigest =:= Cached of
-                true -> {ok, unchanged, S};
-                false ->
+            case shepherd_blacklist_digest:verify_blob_response(Headers) of
+                {error, _} = E -> E;
+                {ok, Cached} -> {ok, unchanged, S};
+                {ok, _NewDigest} ->
                     case download(Url) of
                         {ok, Blob, Digest} ->
                             {ok, changed, S#state{blob = Blob, content_digest = Digest}};
                         {error, _} = E -> E
                     end
-            end;
-        {error, _} = E -> E
+            end
     end.
 
 download(Url) ->
     case http_get(Url) of
+        {error, _} = E -> E;
         {ok, Headers, Body} ->
-            try
-                Digest = shepherd_blacklist_digest:verify_blob_response(Headers, Body),
-                {ok, Body, Digest}
-            catch
-                error:Reason -> {error, Reason}
-            end;
-        {error, _} = E -> E
+            case shepherd_blacklist_digest:verify_blob_response(Headers, Body) of
+                {ok, Digest}    -> {ok, Body, Digest};
+                {error, _} = E  -> E
+            end
     end.
 
 http_get(Url) ->

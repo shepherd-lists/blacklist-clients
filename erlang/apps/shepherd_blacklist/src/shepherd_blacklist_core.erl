@@ -1,11 +1,9 @@
 %%% Pure functions: constants, txid → digest, binary search.
 -module(shepherd_blacklist_core).
 
--export([entry_bytes/0, hash_url/1, txid_to_digest/1, binary_search/2]).
+-include("shepherd_blacklist.hrl").
 
--define(ENTRY_BYTES, 32).
-
-entry_bytes() -> ?ENTRY_BYTES.
+-export([hash_url/1, txid_to_digest/1, binary_search/2]).
 
 hash_url(ario)    -> "https://hashes_shepherd.ar.io";
 hash_url(arweave) -> "https://hashes_shepherd.arweave.net";

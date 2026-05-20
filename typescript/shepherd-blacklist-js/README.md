@@ -63,6 +63,10 @@ interface HashedBlacklist {
 | `HashUrl.arweave` | `https://hashes_shepherd.arweave.net` |
 | `HashUrl.test` | `https://test-hashes_shepherd.ar.io` (testing only) |
 
+`HashUrl` is a convenience map of presets, not a closed set — `url` accepts
+any string. See [Using your own gateway](../../README.md#using-your-own-gateway)
+for the ArNS / `Content-Digest` caveats when pointing at a self-hosted gateway.
+
 ### Lower-level exports (rarely needed)
 
 - `binarySearch(sorted: Buffer, needle: Buffer): boolean` — search a sorted

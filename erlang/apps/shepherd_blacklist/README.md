@@ -70,6 +70,11 @@ corresponding URL string.
 | `arweave` | `https://hashes_shepherd.arweave.net` |
 | `test` | `https://test-hashes_shepherd.ar.io` (testing only) |
 
+`hash_url/1` is a convenience lookup over three known presets — the `url` opt
+accepts any `string()`. See
+[Using your own gateway](../../../README.md#using-your-own-gateway) for the
+ArNS / `Content-Digest` caveats when pointing at a self-hosted gateway.
+
 ### Lower-level modules (rarely needed)
 
 - `shepherd_blacklist_core:txid_to_digest/1` — base64url decode + SHA-256 once.

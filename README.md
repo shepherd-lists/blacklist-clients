@@ -40,6 +40,43 @@ responses as either `Content-Digest` or `X-Arweave-Tag-Content-Digest` — the
 TypeScript client checks both. Clients should verify the response body
 against this digest before trusting the blob.
 
+## Using your own gateway
+
+The defaults (`hashes_shepherd.ar.io`, `hashes_shepherd.arweave.net`) point at
+the ar.io and arweave.net public-good gateways. If you'd rather pull the list
+from your own infrastructure, every client accepts an arbitrary URL — the
+built-in `HashUrl` / `hash_url` helpers are just presets, not a closed set.
+
+```ts
+// typescript
+await fetchHashedBlacklist({ url: 'https://hashes_shepherd.my-gateway.example' })
+```
+```rust
+// rust
+fetch_hashed_blacklist(FetchHashedBlacklistOptions {
+    url: "https://hashes_shepherd.my-gateway.example".to_string(),
+    ..Default::default()
+}).await?;
+```
+```erlang
+%% erlang
+shepherd_blacklist:start_link(#{url => "https://hashes_shepherd.my-gateway.example"}).
+```
+
+Two gotchas to be aware of when choosing a gateway:
+
+1. **ArNS resolution.** The `hashes_shepherd` undername is resolved by the
+   gateway, not the client. An [ar.io gateway](https://ar.io) with ArNS enabled
+   will resolve it the same way the public-good gateways do. A vanilla
+   `arweave` node (or any gateway without ArNS) will not — in that case you'd
+   need to discover the current data-txid out of band and fetch
+   `https://my-gateway.example/<txid>` directly.
+2. **`Content-Digest` header.** Clients verify the blob against
+   `Content-Digest` (or fall back to `X-Arweave-Tag-Content-Digest`). ar.io
+   gateways surface Arweave data-item tags as `X-Arweave-Tag-*` response
+   headers; if your gateway does neither, verification will fail. 
+   Make sure your gateway surfaces one of the two header forms.
+
 ## Languages
 
 ### Typescript/Javascript

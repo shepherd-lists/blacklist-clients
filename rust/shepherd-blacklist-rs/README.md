@@ -68,6 +68,11 @@ Dropping the handle also stops the refresh task.
 | `HashUrl::ARWEAVE` | `https://hashes_shepherd.arweave.net` |
 | `HashUrl::TEST` | `https://test-hashes_shepherd.ar.io` (testing only) |
 
+`HashUrl` is a namespace of `&'static str` presets, not an enum — `url`
+accepts any `String`. See
+[Using your own gateway](../../README.md#using-your-own-gateway) for the
+ArNS / `Content-Digest` caveats when pointing at a self-hosted gateway.
+
 ### Lower-level exports (rarely needed)
 
 - `binary_search(sorted: &[u8], needle: &[u8]) -> Result<bool, BlacklistError>` —

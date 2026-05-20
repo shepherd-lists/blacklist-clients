@@ -10,7 +10,7 @@ undername.
 > **Note!**
 > You don't really need to concern yourself with the following description,
 > it's all encapsulated within your language's client library 
-> Feel free to skip to the example usage in your desired language below.
+> Feel free to skip to the [example usage in your desired language](#languages) below.
 
 ## Format contract
 
@@ -58,5 +58,13 @@ against this digest before trusting the blob.
 - [rust/example/](rust/example/) — minimal load + lookup binary consuming
   the lib via a path dependency.
 
-Future language clients (Erlang ...) should mirror the `<lang>/<library>/` +
-`<lang>/example/` split.
+### Erlang
+
+A rebar3 [umbrella project](erlang/) with two sibling apps:
+
+- [erlang/apps/shepherd_blacklist/](erlang/apps/shepherd_blacklist/) —
+  the library: pure modules plus a `gen_server` holding the in-memory
+  blob with HEAD-based refresh. Zero external deps (stdlib `httpc` /
+  `crypto`).
+- [erlang/apps/example/](erlang/apps/example/) — minimal escript that
+  uses the library.

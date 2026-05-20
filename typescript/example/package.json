@@ -1,5 +1,5 @@
 {
-	"name": "shepherd-hashed-blacklist-example",
+	"name": "shepherd-blacklist-js-example",
 	"version": "0.0.0",
 	"private": true,
 	"type": "module",
@@ -7,7 +7,7 @@
 		"start": "tsx example.ts"
 	},
 	"dependencies": {
-		"shepherd-hashed-blacklist": "file:../shepherd-hashed-blacklist"
+		"shepherd-blacklist-js": "file:../shepherd-blacklist-js"
 	},
 	"engines": {
 		"node": ">=24"

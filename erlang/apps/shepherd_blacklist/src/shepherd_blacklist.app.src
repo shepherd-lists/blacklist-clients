@@ -1,0 +1,10 @@
+{application, shepherd_blacklist,
+ [{description, "Client for Shepherd's hashed blacklist (sorted SHA-256 digest blob)."},
+  {vsn, "0.1.0"},
+  {registered, []},
+  {applications, [kernel, stdlib, crypto, inets, ssl, public_key]},
+  {env, []},
+  {modules, []},
+  {licenses, ["MIT"]},
+  {links, []}
+ ]}.

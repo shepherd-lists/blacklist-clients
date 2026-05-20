@@ -1,0 +1,18 @@
+[package]
+name = "shepherd-blacklist-rs"
+version = "0.1.0"
+edition = "2021"
+description = "Client for Shepherd's hashed blacklist (sorted SHA-256 digest blob)."
+license = "MIT"
+
+[dependencies]
+sha2 = "0.10"
+base64 = "0.22"
+bytes = "1"
+thiserror = "1"
+regex = "1"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }
+tokio = { version = "1", features = ["rt", "sync", "time", "macros"] }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["rt-multi-thread", "macros"] }

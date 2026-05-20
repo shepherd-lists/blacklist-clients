@@ -10,7 +10,7 @@ undername.
 > **Note!**
 > You don't really need to concern yourself with the following description,
 > it's all encapsulated within your language's client library 
-> Feel free to skip to the example usage in your desired language below.
+> Feel free to skip to the [example usage in your desired language](#languages) below.
 
 ## Format contract
 

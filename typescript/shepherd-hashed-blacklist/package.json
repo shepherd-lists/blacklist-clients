@@ -1,0 +1,39 @@
+{
+	"name": "shepherd-hashed-blacklist",
+	"version": "0.1.0",
+	"description": "Fetch and binary-search the sorted SHA-256 digest blob published by shepherd's noise-lists.",
+	"type": "module",
+	"main": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"default": "./dist/index.js"
+		}
+	},
+	"files": [
+		"dist",
+		"src",
+		"README.md"
+	],
+	"scripts": {
+		"build": "tsc",
+		"test": "tsx --test tests/*.spec.ts",
+		"prepublishOnly": "npm run build"
+	},
+	"engines": {
+		"node": ">=24"
+	},
+	"devDependencies": {
+		"@types/node": "^24.0.0",
+		"tsx": "^4.7.0",
+		"typescript": "^5.0.4"
+	},
+	"keywords": [
+		"arweave",
+		"shepherd",
+		"blacklist",
+		"content-moderation"
+	],
+	"license": "MIT"
+}

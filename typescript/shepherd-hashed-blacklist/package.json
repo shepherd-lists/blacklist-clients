@@ -1,7 +1,7 @@
 {
-	"name": "shepherd-hashed-blacklist",
+	"name": "shepherd-blacklist-js",
 	"version": "0.1.0",
-	"description": "Fetch and binary-search the sorted SHA-256 digest blob published by shepherd's noise-lists.",
+	"description": "Fetch and binary-search the sorted SHA-256 digest blob published by shepherd-lists.",
 	"type": "module",
 	"main": "./dist/index.js",
 	"types": "./dist/index.d.ts",

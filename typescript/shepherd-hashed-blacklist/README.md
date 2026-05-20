@@ -1,4 +1,4 @@
-# shepherd-hashed-blacklist
+# shepherd-blacklist-js
 
 TypeScript client for Shepherd's hashed-blacklist blob. Fetches the sorted
 SHA-256 digest list from the permaweb, keeps it in memory, and exposes binary
@@ -7,13 +7,13 @@ search lookup. Zero runtime dependencies; Node 24+ (built-in `fetch`).
 ## Install
 
 ```sh
-npm install shepherd-hashed-blacklist
+npm install shepherd-blacklist-js
 ```
 
 ## Quick start
 
 ```ts
-import { fetchHashedBlacklist } from 'shepherd-hashed-blacklist'
+import { fetchHashedBlacklist } from 'shepherd-blacklist-js'
 
 const list = await fetchHashedBlacklist() // downloads, validates, and (by default) auto-refreshes every 5 min
 console.log(`loaded ${list.count} digests`)

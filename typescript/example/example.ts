@@ -1,4 +1,4 @@
-import { fetchHashedBlacklist, HashUrl } from 'shepherd-hashed-blacklist'
+import { fetchHashedBlacklist, HashUrl } from 'shepherd-blacklist-js'
 
 
 const list = await fetchHashedBlacklist() // defaults to { url: HashUrl.ario, refreshIntervalMs: 5 * 60_000 }

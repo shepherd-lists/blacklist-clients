@@ -60,9 +60,11 @@ against this digest before trusting the blob.
 
 ### Erlang
 
-- [erlang/shepherd_blacklist/](erlang/shepherd_blacklist/) — rebar3 OTP
-  application; pure modules plus a `gen_server` holding the in-memory
+A rebar3 [umbrella project](erlang/) with two sibling apps:
+
+- [erlang/apps/shepherd_blacklist/](erlang/apps/shepherd_blacklist/) —
+  the library: pure modules plus a `gen_server` holding the in-memory
   blob with HEAD-based refresh. Zero external deps (stdlib `httpc` /
   `crypto`).
-- [erlang/example/](erlang/example/) — minimal escript consuming the lib
-  via a `_checkouts/` symlink.
+- [erlang/apps/example/](erlang/apps/example/) — minimal escript that
+  uses the library.

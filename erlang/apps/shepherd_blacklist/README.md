@@ -16,8 +16,9 @@ Requires OTP 25+ (for `base64:decode/2` with `urlsafe` mode and
 {deps, [{shepherd_blacklist, {git, "...", {branch, "main"}}}]}.
 ```
 
-Or as a path/checkout dep — see `../example/` for a working setup using
-`_checkouts/`.
+In this repo it's consumed directly as a sibling app in a rebar3 umbrella
+project — see [`../../`](../..) for the top-level `rebar.config` and
+[`../example/`](../example) for usage.
 
 ## Quick start
 
@@ -85,6 +86,8 @@ SHA-256 records, sorted ascending. Lookup is `SHA-256(base64url_decode(txid))`
 then binary search.
 
 ## Tests
+
+From the umbrella root (`erlang/`):
 
 ```sh
 rebar3 eunit   # pure-function unit tests in shepherd_blacklist_core_tests

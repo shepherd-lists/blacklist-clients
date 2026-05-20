@@ -7,6 +7,11 @@ undername.
 - **Production:** `ar://hashes_shepherd`
 - **Testing:** `ar://test-hashes_shepherd`
 
+> **Note!**
+> You don't really need to concern yourself with the following description,
+> it's all encapsulated within your language's client library 
+> Feel free to skip to the example usage in your desired language below.
+
 ## Format contract
 
 The list is a single binary blob with no header and no trailer:
@@ -27,7 +32,7 @@ Given a base64url Arweave txid string:
 
 Never hash the base64url string itself. See language's example folder for usage.
 
-## Integrity (internal)
+## Integrity
 
 The publisher signs each data-item with a `Content-Digest:
 sha-256=:<base64>:` tag (RFC 9530). Gateways may surface this on HTTP
@@ -45,5 +50,13 @@ against this digest before trusting the blob.
 - [typescript/example/](typescript/example/) — minimal load + lookup
   script consuming the library via `file:` dependency.
 
-Future language clients (Rust, Erlang ...) should mirror the
-`<lang>/<library>/` + `<lang>/example/` split.
+### Rust
+
+- [rust/shepherd-blacklist-rs/](rust/shepherd-blacklist-rs/) — cargo lib
+  crate; pure functions plus a `fetch_hashed_blacklist` async factory with
+  HEAD-based refresh.
+- [rust/example/](rust/example/) — minimal load + lookup binary consuming
+  the lib via a path dependency.
+
+Future language clients (Erlang ...) should mirror the `<lang>/<library>/` +
+`<lang>/example/` split.

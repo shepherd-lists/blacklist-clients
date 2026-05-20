@@ -5,9 +5,9 @@ const list = await fetchHashedBlacklist() // defaults to { url: HashUrl.ario, re
 
 const txid = 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'
 if (list.contains(txid)) {
-	console.log(`${txid}: is blacklisted`)
+	console.log(`block this txid: ${txid}`)
 } else {
-	console.log(`${txid}: is not blacklisted`)
+	console.log(`dont block this txid: ${txid}`)
 }
 
 list.stop() // stops the auto-refresh timer for the list
@@ -19,8 +19,8 @@ const testList = await fetchHashedBlacklist({ url: HashUrl.test, refreshInterval
 
 const testTxid = 'DHaCjxGfJfx_LEmRig2MRjG91NJh49CeZq8y7IrWXew' // postive test txid
 if (testList.contains(testTxid)) {
-	console.log(`${testTxid}: is test blacklisted`)
+	console.log(`${testTxid}: is in the test-hashes`)
 } else {
-	console.log(`${testTxid}: is not test blacklisted`)
+	console.log(`${testTxid}: is not in the test-hashes`)
 }
 

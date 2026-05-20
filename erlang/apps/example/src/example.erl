@@ -6,8 +6,8 @@ main(_Args) ->
 
     Txid = <<"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA">>,
     case shepherd_blacklist:contains(List, Txid) of
-        true  -> io:format("~s: is blacklisted~n", [Txid]);
-        false -> io:format("~s: is not blacklisted~n", [Txid])
+        true  -> io:format("block this txid: ~s~n", [Txid]);
+        false -> io:format("dont block this txid: ~s~n", [Txid])
     end,
     shepherd_blacklist:stop(List),
 
@@ -19,7 +19,7 @@ main(_Args) ->
 
     TestTxid = <<"DHaCjxGfJfx_LEmRig2MRjG91NJh49CeZq8y7IrWXew">>, % positive test txid
     case shepherd_blacklist:contains(TestList, TestTxid) of
-        true  -> io:format("~s: is test blacklisted~n", [TestTxid]);
-        false -> io:format("~s: is not test blacklisted~n", [TestTxid])
+        true  -> io:format("~s: is in the test-hashes~n", [TestTxid]);
+        false -> io:format("~s: is not in the test-hashes~n", [TestTxid])
     end,
     shepherd_blacklist:stop(TestList).

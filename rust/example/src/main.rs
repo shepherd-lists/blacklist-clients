@@ -8,9 +8,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let txid = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
     if list.contains(txid).await? {
-        println!("{txid}: is blacklisted");
+        println!("block this txid: {txid}");
     } else {
-        println!("{txid}: is not blacklisted");
+        println!("dont block this txid: {txid}");
     }
 
     list.stop(); // stops the auto-refresh task for the list
@@ -24,9 +24,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let test_txid = "DHaCjxGfJfx_LEmRig2MRjG91NJh49CeZq8y7IrWXew"; // positive test txid
     if test_list.contains(test_txid).await? {
-        println!("{test_txid}: is test blacklisted");
+        println!("{test_txid}: is in the test-hashes");
     } else {
-        println!("{test_txid}: is not test blacklisted");
+        println!("{test_txid}: is not in the test-hashes");
     }
 
     Ok(())

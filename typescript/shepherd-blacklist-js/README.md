@@ -7,7 +7,7 @@ search lookup. Zero runtime dependencies; Node 24+ (built-in `fetch`).
 ## Install
 
 ```sh
-npm install shepherd-blacklist-js
+npm i shepherd-blacklist-js
 ```
 
 ## Quick start
@@ -19,7 +19,11 @@ const list = await fetchHashedBlacklist() // downloads, validates, and (by defau
 console.log(`loaded ${list.count} digests`)
 
 const txid = 'BNttzDav3jHVnNiV7nYbQv-GY0HQ-4XXsdkE5K9ylHQ'
-console.log(list.contains(txid) ? 'blocked' : 'not blocked')
+if(list.contains(txid)){
+  console.log('block txid', txid)
+}else{
+  console.log('dont block', txid)
+}
 
 // when finished:
 list.stop()

@@ -58,5 +58,11 @@ against this digest before trusting the blob.
 - [rust/example/](rust/example/) — minimal load + lookup binary consuming
   the lib via a path dependency.
 
-Future language clients (Erlang ...) should mirror the `<lang>/<library>/` +
-`<lang>/example/` split.
+### Erlang
+
+- [erlang/shepherd_blacklist/](erlang/shepherd_blacklist/) — rebar3 OTP
+  application; pure modules plus a `gen_server` holding the in-memory
+  blob with HEAD-based refresh. Zero external deps (stdlib `httpc` /
+  `crypto`).
+- [erlang/example/](erlang/example/) — minimal escript consuming the lib
+  via a `_checkouts/` symlink.

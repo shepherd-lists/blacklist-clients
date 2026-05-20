@@ -22,7 +22,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let list = fetch_hashed_blacklist(FetchHashedBlacklistOptions::default()).await?;
 
     let txid = "BNttzDav3jHVnNiV7nYbQv-GY0HQ-4XXsdkE5K9ylHQ";
-    println!("{}", if list.contains(txid).await? { "blocked" } else { "not blocked" });
+     if list.contains(txid).await? {
+        println!("block this txid: {txid}");
+    } else {
+        println!("dont block this txid: {txid}");
+    }
 
     list.stop(); // stops the auto-refresh task
     Ok(())

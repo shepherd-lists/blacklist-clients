@@ -1,0 +1,10 @@
+{application, example,
+ [{description, "Example client of shepherd_blacklist."},
+  {vsn, "0.1.0"},
+  {registered, []},
+  {applications, [kernel, stdlib, shepherd_blacklist]},
+  {env, []},
+  {modules, []},
+  {licenses, ["MIT"]},
+  {links, []}
+ ]}.

@@ -1,0 +1,5 @@
+/_build
+/rebar.lock
+/*/_build
+/*/rebar.lock
+/example/_checkouts

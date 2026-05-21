@@ -1,4 +1,4 @@
-# client-hashes-examples
+# blacklist-clients
 
 Example clients for consuming Shepherd's **hashed blacklist** — the sorted
 SHA-256 digest blob published to the permaweb under the `hashes` ArNS
@@ -81,8 +81,8 @@ Two gotchas to be aware of when choosing a gateway:
 
 ### Typescript/Javascript
 
-- [typescript/shepherd-hashed-blacklist/](typescript/shepherd-hashed-blacklist/) —
-  publishable npm package; pure functions plus a `createHashedBlacklist`
+- [typescript/shepherd-blacklist-js/](typescript/shepherd-blacklist-js/) —
+  publishable npm package; pure functions plus a `fetchHashedBlacklist`
   factory with HEAD-based refresh.
 - [typescript/example/](typescript/example/) — minimal load + lookup
   script consuming the library via `file:` dependency.

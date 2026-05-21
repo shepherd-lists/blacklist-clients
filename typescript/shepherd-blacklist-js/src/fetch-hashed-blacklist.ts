@@ -62,7 +62,7 @@ export const fetchHashedBlacklist = async (options: FetchHashedBlacklistOptions 
 	if (refreshIntervalMs !== 0) {
 		intervalId = setInterval(() => {
 			refresh().catch(err => {
-				console.error('shepherd-hashed-blacklist refresh failed:', err)
+				console.error('shepherd-blacklist-js refresh failed:', err)
 			})
 		}, refreshIntervalMs)
 	}

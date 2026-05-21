@@ -66,7 +66,7 @@ corresponding URL string.
 
 | Atom | URL |
 |---|---|
-| `ario` | `https://hashes_shepherd.ar.io` (production) |
+| `ario` | `https://hashes_shepherd.ar.io` |
 | `arweave` | `https://hashes_shepherd.arweave.net` |
 | `test` | `https://test-hashes_shepherd.ar.io` (testing only) |
 

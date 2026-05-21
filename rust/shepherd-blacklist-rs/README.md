@@ -64,7 +64,7 @@ Dropping the handle also stops the refresh task.
 | Item | Value |
 |---|---|
 | `ENTRY_BYTES` | `32` |
-| `HashUrl::ARIO` | `https://hashes_shepherd.ar.io` (production) |
+| `HashUrl::ARIO` | `https://hashes_shepherd.ar.io` |
 | `HashUrl::ARWEAVE` | `https://hashes_shepherd.arweave.net` |
 | `HashUrl::TEST` | `https://test-hashes_shepherd.ar.io` (testing only) |
 

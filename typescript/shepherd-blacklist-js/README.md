@@ -59,7 +59,7 @@ interface HashedBlacklist {
 | Export | Value |
 |--------|-------|
 | `ENTRY_BYTES` | `32` |
-| `HashUrl.ario` | `https://hashes_shepherd.ar.io` (production) |
+| `HashUrl.ario` | `https://hashes_shepherd.ar.io` |
 | `HashUrl.arweave` | `https://hashes_shepherd.arweave.net` |
 | `HashUrl.test` | `https://test-hashes_shepherd.ar.io` (testing only) |
 

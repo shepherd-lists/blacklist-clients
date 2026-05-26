@@ -1,11 +1,11 @@
 # blacklist-clients
 
 Example clients for consuming Shepherd's **hashed blacklist** — the sorted
-SHA-256 digest blob published to the permaweb under the `hashes` ArNS
-undername.
-
-- **Production:** `ar://hashes_shepherd`
-- **Testing:** `ar://test-hashes_shepherd`
+SHA-256 digest blob published to the permaweb as Arweave data-items tagged
+with `App-Name: shepherd` / `List-Name: hashes` (production) or
+`App-Name: shepherd-test` / `List-Name: test-hashes` (testing). The
+TypeScript client discovers the latest data-item via GraphQL; the Rust and
+Erlang clients still take an explicit URL.
 
 > **Note!**
 > You don't really need to concern yourself with the following description,
@@ -35,47 +35,48 @@ Never hash the base64url string itself. See language's example folder for usage.
 ## Integrity
 
 The publisher signs each data-item with a `Content-Digest:
-sha-256=:<base64>:` tag (RFC 9530). Gateways may surface this on HTTP
-responses as either `Content-Digest` or `X-Arweave-Tag-Content-Digest` — the
-TypeScript client checks both. Clients should verify the response body
-against this digest before trusting the blob.
+sha-256=:<base64>:` Arweave tag (RFC 9530). The TypeScript client reads this
+tag from the GraphQL response and verifies `sha256(body)` against it after
+downloading from the gateway. Other clients should do the same — verify the
+body against the tag, not against HTTP response headers, which gateways may
+not surface reliably when fetching by raw txid.
 
-## Using your own gateway
+## Discovery and gateways
 
-The defaults (`hashes_shepherd.ar.io`, `hashes_shepherd.arweave.net`) point at
-the ar.io and arweave.net public-good gateways. If you'd rather pull the list
-from your own infrastructure, every client accepts an arbitrary URL — the
-built-in `HashUrl` / `hash_url` helpers are just presets, not a closed set.
+The TypeScript client discovers the latest data-item txid by querying
+`https://arweave.net/graphql` (configurable) for the most recent transaction
+tagged with the right `App-Name` + `List-Name`, then fetches
+`${gatewayBase}/${txid}` (default `https://arweave.net/<txid>`). Both the
+GraphQL endpoint and the gateway base are configurable so you can point at
+your own infrastructure.
 
 ```ts
-// typescript
-await fetchHashedBlacklist({ url: 'https://hashes_shepherd.my-gateway.example' })
+// typescript — default production list, custom gateway
+await fetchHashedBlacklist({ gatewayBase: 'https://my-gateway.example' })
+
+// typescript — test list, custom GraphQL endpoint
+await fetchHashedBlacklist({
+  listProfile: 'test',
+  gqlUrl: 'https://my-gateway.example/graphql',
+})
 ```
+
+The Rust and Erlang clients still accept an explicit URL (the legacy ArNS
+flow). When self-hosting their data source you'll need to either run an ar.io
+gateway with ArNS enabled, or resolve the current data-item txid out of band
+and point the client at `https://my-gateway.example/<txid>` directly.
+
 ```rust
 // rust
 fetch_hashed_blacklist(FetchHashedBlacklistOptions {
-    url: "https://hashes_shepherd.my-gateway.example".to_string(),
+    url: "https://my-gateway.example/<txid>".to_string(),
     ..Default::default()
 }).await?;
 ```
 ```erlang
 %% erlang
-shepherd_blacklist:start_link(#{url => "https://hashes_shepherd.my-gateway.example"}).
+shepherd_blacklist:start_link(#{url => "https://my-gateway.example/<txid>"}).
 ```
-
-Two gotchas to be aware of when choosing a gateway:
-
-1. **ArNS resolution.** The `hashes_shepherd` undername is resolved by the
-   gateway, not the client. An [ar.io gateway](https://ar.io) with ArNS enabled
-   will resolve it the same way the public-good gateways do. A vanilla
-   `arweave` node (or any gateway without ArNS) will not — in that case you'd
-   need to discover the current data-txid out of band and fetch
-   `https://my-gateway.example/<txid>` directly.
-2. **`Content-Digest` header.** Clients verify the blob against
-   `Content-Digest` (or fall back to `X-Arweave-Tag-Content-Digest`). ar.io
-   gateways surface Arweave data-item tags as `X-Arweave-Tag-*` response
-   headers; if your gateway does neither, verification will fail. 
-   Make sure your gateway surfaces one of the two header forms.
 
 ## Languages
 

@@ -2,13 +2,6 @@ import { createHash } from 'node:crypto'
 
 export const ENTRY_BYTES = 32
 
-/** hashlist urls */
-export const HashUrl = {
-	ario: 'https://hashes_shepherd.ar.io',
-	arweave: 'https://hashes_shepherd.arweave.net',
-	test: 'https://test-hashes_shepherd.ar.io', // testing only
-}
-
 /**
  * Lookup-side hash: base64url txid → decoded 32 bytes → SHA-256 once → 32-byte needle.
  * Mirrors the publisher's per-line transformation exactly.

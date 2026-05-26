@@ -1,7 +1,8 @@
 # shepherd-blacklist-js
 
-TypeScript client for Shepherd's hashed-blacklist blob. Fetches the sorted
-SHA-256 digest list from the permaweb, keeps it in memory, and exposes binary
+TypeScript client for Shepherd's hashed-blacklist blob. Discovers the latest
+published transaction via Arweave GraphQL, downloads the sorted SHA-256 digest
+blob from a configurable gateway, keeps it in memory, and exposes binary
 search lookup. Zero runtime dependencies; Node 24+ (built-in `fetch`).
 
 ## Install
@@ -15,8 +16,8 @@ npm i shepherd-blacklist-js
 ```ts
 import { fetchHashedBlacklist } from 'shepherd-blacklist-js'
 
-const list = await fetchHashedBlacklist() // downloads, validates, and (by default) auto-refreshes every 5 min
-console.log(`loaded ${list.count} digests`)
+const list = await fetchHashedBlacklist() // discovers via GQL, downloads, validates, auto-refreshes every 5 min
+console.log(`loaded ${list.count} digests from ${list.txid}`)
 
 const txid = 'BNttzDav3jHVnNiV7nYbQv-GY0HQ-4XXsdkE5K9ylHQ'
 if(list.contains(txid)){
@@ -33,57 +34,62 @@ list.stop()
 
 ### `fetchHashedBlacklist(options?)`
 
-Returns a `Promise<HashedBlacklist>`. The promise resolves once the blob has
-been fetched, structurally validated (`length % 32 === 0`), and verified
-against the response's `Content-Digest` header. Internal state lives in a
-closure — no classes, no `this`.
+Returns a `Promise<HashedBlacklist>`. The promise resolves once the latest
+data-item txid has been discovered via GraphQL, the blob has been fetched from
+the gateway, structurally validated (`length % 32 === 0`), and verified
+against the `Content-Digest` Arweave tag returned by GraphQL. Internal state
+lives in a closure — no classes, no `this`.
 
 ```ts
 interface FetchHashedBlacklistOptions {
-  url?: string                 // default: HashUrl.ario
-  refreshIntervalMs?: number   // default 5*60_000; pass 0 to disable
-  fetchImpl?: typeof fetch     // for tests / custom transports
+  listProfile?: 'production' | 'test'  // default: 'production'
+  gqlUrl?: string                      // default: https://arweave.net/graphql
+  gatewayBase?: string                 // default: https://arweave.net
+  refreshIntervalMs?: number           // default 5*60_000; pass 0 to disable
+  fetchImpl?: typeof fetch             // for tests / custom transports
 }
 
 interface HashedBlacklist {
-  refresh(): Promise<boolean>      // HEAD first; GET only if Content-Digest changed; true if blob replaced
+  refresh(): Promise<boolean>      // re-runs GQL; GETs only if Content-Digest tag changed; true if blob replaced
   contains(txid: string): boolean  // base64url txid → sha256 → binarySearch
   readonly blob: Buffer            // 32-byte records concatenated, sorted
   readonly count: number           // blob.length / 32
   stop(): void                     // clears the refresh interval, if any
+  readonly url: string             // current `${gatewayBase}/${txid}`
+  readonly txid: string            // current data-item txid
 }
 ```
 
-### Constants
+`listProfile` selects which published list to look up:
 
-| Export | Value |
-|--------|-------|
-| `ENTRY_BYTES` | `32` |
-| `HashUrl.ario` | `https://hashes_shepherd.ar.io` |
-| `HashUrl.arweave` | `https://hashes_shepherd.arweave.net` |
-| `HashUrl.test` | `https://test-hashes_shepherd.ar.io` (testing only) |
-
-`HashUrl` is a convenience map of presets, not a closed set — `url` accepts
-any string. See [Using your own gateway](../../README.md#using-your-own-gateway)
-for the ArNS / `Content-Digest` caveats when pointing at a self-hosted gateway.
+| Profile | `App-Name` tag | `List-Name` tag |
+|---|---|---|
+| `production` (default) | `shepherd` | `hashes` |
+| `test` | `shepherd-test` | `test-hashes` |
 
 ### Lower-level exports (rarely needed)
 
 - `binarySearch(sorted: Buffer, needle: Buffer): boolean` — search a sorted
   32-byte-record blob you obtained out-of-band.
-- `verifyBlobResponse(headers: Headers, body?: Buffer): string` — reads the
-  `Content-Digest` from a Response (prefers the standard header, falls back
-  to `x-arweave-tag-content-digest`); when `body` is supplied, also validates
+- `txidToDigest(txid: string): Buffer` — base64url decode → SHA-256, produces
+  the 32-byte needle used for lookup.
+- `verifyBlobDigest(digestTag: string, body: Buffer): string` — validates blob
   shape (non-empty, multiple of 32) and that `sha256(body)` matches the
-  digest's `sha-256` component. Returns the normalized digest string.
+  `sha-256` component of an RFC 9530 digest string. Throws on mismatch.
+- `ENTRY_BYTES` — `32`.
 
 ## Refresh flow
 
-1. `HEAD` the URL; read the response's `Content-Digest`.
-2. If equal to the cached digest, return `false` (no body fetch).
-3. Otherwise `GET`, validate shape, verify `Content-Digest`, and replace the
-   in-memory blob.
-4. `refresh()` throws if either HEAD or GET omits `Content-Digest`.
+1. POST the GraphQL query for the configured profile.
+2. Compare the returned `Content-Digest` tag against the cached digest.
+3. If equal, return `false` (no gateway fetch).
+4. Otherwise GET `${gatewayBase}/${txid}`, verify `sha256(body)` matches the
+   tag, and replace the in-memory blob.
+
+Integrity is verified against the `Content-Digest` **Arweave tag** returned by
+GraphQL, not against HTTP response headers. Gateways may not surface
+`Content-Digest` reliably when fetching by raw txid, so the tag is the source
+of truth.
 
 ## Format contract
 
@@ -98,7 +104,8 @@ npm test
 ```
 
 Runs the `node:test` suite via `tsx`. Offline tests mock `fetch`;
-`tests/live.spec.ts` hits `HashUrl.test` and requires network.
+`tests/live.spec.ts` hits `arweave.net/graphql` + gateway and requires
+network.
 
 ## Build
 

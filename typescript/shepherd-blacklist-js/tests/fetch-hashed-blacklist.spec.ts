@@ -10,44 +10,84 @@ const TXIDS = [
 	'_FmIo3rRr4WyaUSP_w1d9YMHrPJxAghw5gmcXdKrW8U',
 ]
 
-const buildBlob = (txids: string[]) => Buffer.concat([...txids.map(txidToDigest)].sort(Buffer.compare))
-const digestHeader = (body: Buffer) => `sha-256=:${createHash('sha256').update(body).digest('base64')}:`
+const TXID_A = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+const TXID_B = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'
 
-/** records each call so tests can assert HEAD-vs-GET and call counts. */
-const makeFetchStub = (responses: Array<{ method?: string; body?: Buffer; digest?: string; status?: number }>) => {
+const buildBlob = (txids: string[]) => Buffer.concat([...txids.map(txidToDigest)].sort(Buffer.compare))
+const digestOf = (body: Buffer) => `sha-256=:${createHash('sha256').update(body).digest('base64')}:`
+
+/**
+ * Drives the factory through a scripted sequence of GQL POSTs and gateway GETs.
+ * Each script entry is matched against the next fetch call in order.
+ */
+type Step =
+	| { kind: 'gql'; txid: string; digest: string }
+	| { kind: 'get'; url: string; body: Buffer; status?: number }
+
+const makeFetchStub = (steps: Step[]) => {
 	const calls: Array<{ url: string; method: string }> = []
 	let i = 0
 	const fetchImpl: typeof fetch = async (input, init) => {
 		const url = typeof input === 'string' ? input : input.toString()
 		const method = init?.method ?? 'GET'
 		calls.push({ url, method })
-		const r = responses[i++]
-		if (!r) throw new Error(`fetch stub exhausted at call ${i}`)
-		if (r.method && r.method !== method) throw new Error(`expected ${r.method} but got ${method} at call ${i}`)
-		const headers = new Headers()
-		if (r.digest) headers.set('content-digest', r.digest)
-		const body = r.body ?? Buffer.alloc(0)
-		const status = r.status ?? 200
-		return new Response(method === 'HEAD' ? null : body, { status, headers })
+		const step = steps[i++]
+		if (!step) throw new Error(`fetch stub exhausted at call ${i} (${method} ${url})`)
+		if (step.kind === 'gql') {
+			if (method !== 'POST') throw new Error(`expected POST (gql) at call ${i}, got ${method}`)
+			return new Response(JSON.stringify({
+				data: { transactions: { edges: [{ node: { id: step.txid, tags: [{ name: 'Content-Digest', value: step.digest }] } }] } },
+			}), { status: 200, headers: { 'content-type': 'application/json' } })
+		}
+		if (method !== 'GET') throw new Error(`expected GET at call ${i}, got ${method}`)
+		if (url !== step.url) throw new Error(`expected GET ${step.url} at call ${i}, got ${url}`)
+		return new Response(step.body, { status: step.status ?? 200 })
 	}
 	return { fetchImpl, calls }
 }
 
-test('factory resolves with a loaded blob', async () => {
+test('factory discovers latest txid and loads its blob', async () => {
 	const body = buildBlob(TXIDS)
-	const { fetchImpl, calls } = makeFetchStub([{ method: 'GET', body, digest: digestHeader(body) }])
+	const digest = digestOf(body)
+	const { fetchImpl, calls } = makeFetchStub([
+		{ kind: 'gql', txid: TXID_A, digest },
+		{ kind: 'get', url: `https://arweave.net/${TXID_A}`, body },
+	])
 
-	const list = await fetchHashedBlacklist({ url: 'https://example/x', refreshIntervalMs: 0, fetchImpl })
+	const list = await fetchHashedBlacklist({ refreshIntervalMs: 0, fetchImpl })
 
 	assert.equal(list.count, TXIDS.length)
 	assert.deepEqual(list.blob, body)
-	assert.deepEqual(calls, [{ url: 'https://example/x', method: 'GET' }])
+	assert.equal(list.txid, TXID_A)
+	assert.equal(list.url, `https://arweave.net/${TXID_A}`)
+	assert.deepEqual(calls.map(c => c.method), ['POST', 'GET'])
+})
+
+test('factory honours custom gatewayBase', async () => {
+	const body = buildBlob(TXIDS)
+	const digest = digestOf(body)
+	const { fetchImpl } = makeFetchStub([
+		{ kind: 'gql', txid: TXID_A, digest },
+		{ kind: 'get', url: `https://my-gateway.example/${TXID_A}`, body },
+	])
+
+	const list = await fetchHashedBlacklist({
+		refreshIntervalMs: 0,
+		gatewayBase: 'https://my-gateway.example',
+		fetchImpl,
+	})
+
+	assert.equal(list.url, `https://my-gateway.example/${TXID_A}`)
 })
 
 test('contains finds present txids and misses absent ones', async () => {
 	const body = buildBlob(TXIDS)
-	const { fetchImpl } = makeFetchStub([{ method: 'GET', body, digest: digestHeader(body) }])
-	const list = await fetchHashedBlacklist({ url: 'https://example/x', refreshIntervalMs: 0, fetchImpl })
+	const digest = digestOf(body)
+	const { fetchImpl } = makeFetchStub([
+		{ kind: 'gql', txid: TXID_A, digest },
+		{ kind: 'get', url: `https://arweave.net/${TXID_A}`, body },
+	])
+	const list = await fetchHashedBlacklist({ refreshIntervalMs: 0, fetchImpl })
 
 	for (const txid of TXIDS) {
 		assert.equal(list.contains(txid), true, `should contain ${txid}`)
@@ -55,70 +95,67 @@ test('contains finds present txids and misses absent ones', async () => {
 	assert.equal(list.contains('AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'), false)
 })
 
-test('refresh skips GET when HEAD digest matches', async () => {
+test('refresh skips GET when GQL digest matches', async () => {
 	const body = buildBlob(TXIDS)
-	const digest = digestHeader(body)
+	const digest = digestOf(body)
 	const { fetchImpl, calls } = makeFetchStub([
-		{ method: 'GET', body, digest },
-		{ method: 'HEAD', digest },
+		{ kind: 'gql', txid: TXID_A, digest },
+		{ kind: 'get', url: `https://arweave.net/${TXID_A}`, body },
+		{ kind: 'gql', txid: TXID_A, digest },
 	])
 
-	const list = await fetchHashedBlacklist({ url: 'https://example/x', refreshIntervalMs: 0, fetchImpl })
+	const list = await fetchHashedBlacklist({ refreshIntervalMs: 0, fetchImpl })
 	const changed = await list.refresh()
 
 	assert.equal(changed, false)
-	assert.deepEqual(calls.map(c => c.method), ['GET', 'HEAD'])
+	assert.deepEqual(calls.map(c => c.method), ['POST', 'GET', 'POST'])
 })
 
-test('refresh re-downloads when HEAD digest changes', async () => {
+test('refresh re-downloads when GQL digest changes', async () => {
 	const body1 = buildBlob(TXIDS.slice(0, 2))
 	const body2 = buildBlob(TXIDS)
-	const digest1 = digestHeader(body1)
-	const digest2 = digestHeader(body2)
+	const digest1 = digestOf(body1)
+	const digest2 = digestOf(body2)
 	const { fetchImpl, calls } = makeFetchStub([
-		{ method: 'GET', body: body1, digest: digest1 },
-		{ method: 'HEAD', digest: digest2 },
-		{ method: 'GET', body: body2, digest: digest2 },
+		{ kind: 'gql', txid: TXID_A, digest: digest1 },
+		{ kind: 'get', url: `https://arweave.net/${TXID_A}`, body: body1 },
+		{ kind: 'gql', txid: TXID_B, digest: digest2 },
+		{ kind: 'get', url: `https://arweave.net/${TXID_B}`, body: body2 },
 	])
 
-	const list = await fetchHashedBlacklist({ url: 'https://example/x', refreshIntervalMs: 0, fetchImpl })
+	const list = await fetchHashedBlacklist({ refreshIntervalMs: 0, fetchImpl })
 	assert.equal(list.count, 2)
 
 	const changed = await list.refresh()
 	assert.equal(changed, true)
 	assert.equal(list.count, TXIDS.length)
 	assert.deepEqual(list.blob, body2)
-	assert.deepEqual(calls.map(c => c.method), ['GET', 'HEAD', 'GET'])
-})
-
-test('refresh throws when HEAD omits Content-Digest', async () => {
-	const body = buildBlob(TXIDS)
-	const { fetchImpl, calls } = makeFetchStub([
-		{ method: 'GET', body, digest: digestHeader(body) },
-		{ method: 'HEAD' }, // no digest
-	])
-
-	const list = await fetchHashedBlacklist({ url: 'https://example/x', refreshIntervalMs: 0, fetchImpl })
-	await assert.rejects(() => list.refresh(), /Content-Digest header missing/)
-	assert.deepEqual(calls.map(c => c.method), ['GET', 'HEAD'])
+	assert.equal(list.txid, TXID_B)
+	assert.equal(list.url, `https://arweave.net/${TXID_B}`)
+	assert.deepEqual(calls.map(c => c.method), ['POST', 'GET', 'POST', 'GET'])
 })
 
 test('factory rejects when GET returns a tampered body that mismatches digest', async () => {
 	const real = buildBlob(TXIDS)
 	const tampered = Buffer.from(real)
 	tampered[0] ^= 0xff
-	const { fetchImpl } = makeFetchStub([{ method: 'GET', body: tampered, digest: digestHeader(real) }])
+	const { fetchImpl } = makeFetchStub([
+		{ kind: 'gql', txid: TXID_A, digest: digestOf(real) },
+		{ kind: 'get', url: `https://arweave.net/${TXID_A}`, body: tampered },
+	])
 
 	await assert.rejects(
-		() => fetchHashedBlacklist({ url: 'https://example/x', refreshIntervalMs: 0, fetchImpl }),
+		() => fetchHashedBlacklist({ refreshIntervalMs: 0, fetchImpl }),
 		/Content-Digest mismatch/,
 	)
 })
 
 test('stop clears the refresh interval', async () => {
 	const body = buildBlob(TXIDS)
-	const { fetchImpl } = makeFetchStub([{ method: 'GET', body, digest: digestHeader(body) }])
-	const list = await fetchHashedBlacklist({ url: 'https://example/x', refreshIntervalMs: 5 * 60_000, fetchImpl })
-	// no assertion on internals — just make sure stop() doesn't throw and process can exit
+	const { fetchImpl } = makeFetchStub([
+		{ kind: 'gql', txid: TXID_A, digest: digestOf(body) },
+		{ kind: 'get', url: `https://arweave.net/${TXID_A}`, body },
+	])
+	const list = await fetchHashedBlacklist({ refreshIntervalMs: 5 * 60_000, fetchImpl })
 	list.stop()
 })

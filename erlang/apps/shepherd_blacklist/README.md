@@ -23,7 +23,7 @@ project — see [`../../`](../..) for the top-level `rebar.config` and
 ## Quick start
 
 ```erlang
-{ok, List} = shepherd_blacklist:start_link(), % defaults: ario url, 5-min refresh
+{ok, List} = shepherd_blacklist:start_link(), % defaults: arweave.net url, 5-min refresh
 io:format("loaded ~p digests~n", [shepherd_blacklist:count(List)]),
 
 Txid = <<"BNttzDav3jHVnNiV7nYbQv-GY0HQ-4XXsdkE5K9ylHQ">>,
@@ -45,7 +45,7 @@ response `Content-Digest`). Returns only once the blob is loaded.
 
 ```erlang
 Opts :: #{
-    url => string(),               % default: shepherd_blacklist:hash_url(ario)
+    url => string(),               % default: shepherd_blacklist:hash_url(arweave)
     refresh_interval_ms => non_neg_integer()  % default 300_000; 0 disables
 }.
 ```
@@ -61,28 +61,22 @@ Opts :: #{
 
 ### URL constants
 
-`shepherd_blacklist:hash_url(ario | arweave | test)` returns the
-corresponding URL string.
+`shepherd_blacklist:hash_url(arweave | test)` returns the corresponding URL
+string.
 
 | Atom | URL |
 |---|---|
-| `ario` | `https://hashes_shepherd.ar.io` |
 | `arweave` | `https://hashes_shepherd.arweave.net` |
-| `test` | `https://test-hashes_shepherd.ar.io` (testing only) |
-
-`hash_url/1` is a convenience lookup over three known presets — the `url` opt
-accepts any `string()`. See
-[Using your own gateway](../../../README.md#using-your-own-gateway) for the
-ArNS / `Content-Digest` caveats when pointing at a self-hosted gateway.
+| `test` | `https://test-hashes_shepherd.arweave.net` (testing only) |
 
 ### Lower-level modules (rarely needed)
 
 - `shepherd_blacklist_core:txid_to_digest/1` — base64url decode + SHA-256 once.
 - `shepherd_blacklist_core:binary_search/2` — search a sorted 32-byte-record
   blob you obtained out-of-band.
-- `shepherd_blacklist_digest:verify_blob_response/1,2` — read `Content-Digest`
-  (with `x-arweave-tag-content-digest` fallback); with body, validates shape
-  and that `sha256(body)` matches the digest's `sha-256` component.
+- `shepherd_blacklist_digest:verify_blob_response/1,2` — read `Content-Digest`;
+  with body, validates shape and that `sha256(body)` matches the digest's
+  `sha-256` component.
 
 ## Format contract
 

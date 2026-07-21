@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { fetchHashedBlacklist } from '../src/fetch-hashed-blacklist.js'
 import { HashUrl } from '../src/core.js'
 
-test('live: load test-hashes_shepherd.ar.io and validate', async () => {
+test('live: load test-hashes_shepherd.arweave.net and validate', async () => {
 	const list = await fetchHashedBlacklist({ url: HashUrl.test, refreshIntervalMs: 0 })
 	try {
 		assert.ok(list.count > 0, `expected non-zero count, got ${list.count}`)

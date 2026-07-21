@@ -5,10 +5,10 @@ import { ENTRY_BYTES } from './core.js'
 const SHA256_DIGEST_RE = /sha-256=:([A-Za-z0-9+/=]+):/
 
 /**
- * Read the Content-Digest from a Response (preferring the standard header,
- * falling back to ario gateway's `x-arweave-tag-content-digest`). When `body`
- * is supplied, also validate its shape (non-empty, multiple of 32 bytes) and
- * verify sha256(body) matches the digest's sha-256 component.
+ * Read the Content-Digest from a Response header.
+ * When `body` is supplied, also validate its shape (non-empty, multiple 
+ * of 32 bytes) and verify sha256(body) matches the digest's sha-256 
+ * component.
  *
  * Returns the normalized digest string. Throws on missing header, malformed
  * digest, bad blob shape, or hash mismatch.
@@ -17,7 +17,7 @@ const SHA256_DIGEST_RE = /sha-256=:([A-Za-z0-9+/=]+):/
  * whether the body has changed.
  */
 export const verifyBlobResponse = (headers: Headers, body?: Buffer): string => {
-	const digest = (headers.get('content-digest') ?? headers.get('x-arweave-tag-content-digest'))?.trim()
+	const digest = headers.get('content-digest')?.trim()
 	if (!digest) throw new Error('Content-Digest header missing from response')
 
 	if (body !== undefined) {

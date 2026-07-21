@@ -43,7 +43,7 @@ header.
 
 ```rust
 pub struct FetchHashedBlacklistOptions {
-    pub url: String,                   // default: HashUrl::ARIO
+    pub url: String,                   // default: HashUrl::ARWEAVE
     pub refresh_interval: Duration,    // default 5 min; Duration::ZERO disables
 }
 
@@ -64,14 +64,8 @@ Dropping the handle also stops the refresh task.
 | Item | Value |
 |---|---|
 | `ENTRY_BYTES` | `32` |
-| `HashUrl::ARIO` | `https://hashes_shepherd.ar.io` |
 | `HashUrl::ARWEAVE` | `https://hashes_shepherd.arweave.net` |
-| `HashUrl::TEST` | `https://test-hashes_shepherd.ar.io` (testing only) |
-
-`HashUrl` is a namespace of `&'static str` presets, not an enum — `url`
-accepts any `String`. See
-[Using your own gateway](../../README.md#using-your-own-gateway) for the
-ArNS / `Content-Digest` caveats when pointing at a self-hosted gateway.
+| `HashUrl::TEST` | `https://test-hashes_shepherd.arweave.net` (testing only) |
 
 ### Lower-level exports (rarely needed)
 
@@ -80,9 +74,8 @@ ArNS / `Content-Digest` caveats when pointing at a self-hosted gateway.
 - `txid_to_digest(txid: &str) -> Result<[u8; 32], BlacklistError>` — base64url
   decode and SHA-256 once.
 - `verify_blob_response(headers: &HeaderMap, body: Option<&[u8]>) -> Result<String, BlacklistError>` —
-  reads `Content-Digest` (with `x-arweave-tag-content-digest` fallback); when
-  `body` is supplied, validates shape and that `sha256(body)` matches the
-  digest's `sha-256` component.
+  reads `Content-Digest`; when `body` is supplied, validates shape and that
+  `sha256(body)` matches the digest's `sha-256` component.
 
 ## Refresh flow
 

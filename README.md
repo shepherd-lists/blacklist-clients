@@ -1,11 +1,32 @@
 # blacklist-clients
 
 Example clients for consuming Shepherd's **hashed blacklist** — the sorted
-SHA-256 digest blob published to the permaweb under the `hashes` ArNS
-undername.
+SHA-256 digest blob published to the permaweb.
 
-- **Production:** `ar://hashes_shepherd`
-- **Testing:** `ar://test-hashes_shepherd`
+- **Production:** `https://hashes_shepherd.arweave.net`
+- **Testing:** `https://test-hashes_shepherd.arweave.net`
+
+## Overview
+
+Shepherd maintains a list of Arweave transaction ids that nodes should not
+store or serve. Instead of publishing those ids in the clear, the publisher
+emits a **hashed** form: each txid is base64url-decoded to its raw 32 bytes,
+then SHA-256'd once. The result is the same size as the raw id (also 32 bytes)
+— hashing is for **obscurity**, not compression. The published blob is those
+digests concatenated and sorted, so a client can check membership without
+exposing a readable inventory of blocked ids.
+
+A client library typically:
+
+1. **Fetches** the blob over HTTPS from the URL above.
+2. **Verifies** it against the response `Content-Digest` header.
+3. **Keeps** it in memory and answers `contains(txid)` with a binary search
+   (decode → SHA-256 → search).
+4. **Refreshes** periodically via `HEAD` (re-download only when the digest
+   changes).
+
+Wire-format details follow; skip to [Languages](#languages) for a ready-made
+client in your stack.
 
 > **Note!**
 > You don't really need to concern yourself with the following description,
@@ -35,47 +56,9 @@ Never hash the base64url string itself. See language's example folder for usage.
 ## Integrity
 
 The publisher signs each data-item with a `Content-Digest:
-sha-256=:<base64>:` tag (RFC 9530). Gateways may surface this on HTTP
-responses as either `Content-Digest` or `X-Arweave-Tag-Content-Digest` — the
-TypeScript client checks both. Clients should verify the response body
-against this digest before trusting the blob.
-
-## Using your own gateway
-
-The defaults (`hashes_shepherd.ar.io`, `hashes_shepherd.arweave.net`) point at
-the ar.io and arweave.net public-good gateways. If you'd rather pull the list
-from your own infrastructure, every client accepts an arbitrary URL — the
-built-in `HashUrl` / `hash_url` helpers are just presets, not a closed set.
-
-```ts
-// typescript
-await fetchHashedBlacklist({ url: 'https://hashes_shepherd.my-gateway.example' })
-```
-```rust
-// rust
-fetch_hashed_blacklist(FetchHashedBlacklistOptions {
-    url: "https://hashes_shepherd.my-gateway.example".to_string(),
-    ..Default::default()
-}).await?;
-```
-```erlang
-%% erlang
-shepherd_blacklist:start_link(#{url => "https://hashes_shepherd.my-gateway.example"}).
-```
-
-Two gotchas to be aware of when choosing a gateway:
-
-1. **ArNS resolution.** The `hashes_shepherd` undername is resolved by the
-   gateway, not the client. An [ar.io gateway](https://ar.io) with ArNS enabled
-   will resolve it the same way the public-good gateways do. A vanilla
-   `arweave` node (or any gateway without ArNS) will not — in that case you'd
-   need to discover the current data-txid out of band and fetch
-   `https://my-gateway.example/<txid>` directly.
-2. **`Content-Digest` header.** Clients verify the blob against
-   `Content-Digest` (or fall back to `X-Arweave-Tag-Content-Digest`). ar.io
-   gateways surface Arweave data-item tags as `X-Arweave-Tag-*` response
-   headers; if your gateway does neither, verification will fail. 
-   Make sure your gateway surfaces one of the two header forms.
+sha-256=:<base64>:` tag (RFC 9530). Gateways should surface this on HTTP
+responses as a `Content-Digest` header. Clients should verify the response
+body against this digest before trusting the blob.
 
 ## Languages
 

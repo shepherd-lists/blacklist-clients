@@ -21,7 +21,7 @@ start_link(Opts) when is_map(Opts) ->
 
 init(Opts) ->
     ok = ensure_started(),
-    Url = maps:get(url, Opts, shepherd_blacklist_core:hash_url(ario)),
+    Url = maps:get(url, Opts, shepherd_blacklist_core:hash_url(arweave)),
     Interval = maps:get(refresh_interval_ms, Opts, 5 * 60 * 1000),
     case download(Url) of
         {ok, Blob, Digest} ->

@@ -26,13 +26,9 @@ verify_blob_response(Headers, Body) ->
 
 %% httpc lowercases header names, so we can look them up directly.
 read_digest(Headers) ->
-    Raw = case proplists:get_value("content-digest", Headers) of
-              undefined -> proplists:get_value("x-arweave-tag-content-digest", Headers);
-              V -> V
-          end,
-    case Raw of
+    case proplists:get_value("content-digest", Headers) of
         undefined -> {error, digest_header_missing};
-        _ ->
+        Raw ->
             case string:trim(Raw) of
                 ""      -> {error, digest_header_missing};
                 Trimmed -> {ok, list_to_binary(Trimmed)}

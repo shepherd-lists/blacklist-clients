@@ -2,7 +2,7 @@
 -export([main/1]).
 
 main(_Args) ->
-    {ok, List} = shepherd_blacklist:start_link(), % defaults: ario url, 5-min refresh
+    {ok, List} = shepherd_blacklist:start_link(), % defaults: arweave.net url, 5-min refresh
 
     Txid = <<"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA">>,
     case shepherd_blacklist:contains(List, Txid) of

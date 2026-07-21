@@ -8,9 +8,8 @@ pub const ENTRY_BYTES: usize = 32;
 
 pub struct HashUrl;
 impl HashUrl {
-    pub const ARIO: &'static str = "https://hashes_shepherd.ar.io";
     pub const ARWEAVE: &'static str = "https://hashes_shepherd.arweave.net";
-    pub const TEST: &'static str = "https://test-hashes_shepherd.ar.io";
+    pub const TEST: &'static str = "https://test-hashes_shepherd.arweave.net";
 }
 
 /// Lookup-side hash: base64url txid → decoded 32 bytes → SHA-256 once → 32-byte needle.

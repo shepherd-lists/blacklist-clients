@@ -5,9 +5,8 @@
 
 -export([hash_url/1, txid_to_digest/1, binary_search/2]).
 
-hash_url(ario)    -> "https://hashes_shepherd.ar.io";
 hash_url(arweave) -> "https://hashes_shepherd.arweave.net";
-hash_url(test)    -> "https://test-hashes_shepherd.ar.io".
+hash_url(test)    -> "https://test-hashes_shepherd.arweave.net".
 
 %% Lookup-side hash: base64url txid → decoded 32 bytes → SHA-256 once → 32-byte needle.
 %% Mirrors the publisher's per-line transformation exactly.

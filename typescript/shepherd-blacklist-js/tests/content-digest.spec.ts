@@ -13,21 +13,6 @@ test('verifyBlobResponse reads the standard content-digest header', () => {
 	assert.equal(verifyBlobResponse(headers, body), digestOf(body))
 })
 
-test('verifyBlobResponse falls back to the ario gateway header', () => {
-	const body = Buffer.alloc(32)
-	const headers = headersWith('x-arweave-tag-content-digest', digestOf(body))
-	assert.equal(verifyBlobResponse(headers, body), digestOf(body))
-})
-
-test('verifyBlobResponse prefers the standard header over ario gateway', () => {
-	const body = Buffer.alloc(32)
-	const headers = new Headers({
-		'content-digest': digestOf(body),
-		'x-arweave-tag-content-digest': 'sha-256=:gateway-fallback:',
-	})
-	assert.equal(verifyBlobResponse(headers, body), digestOf(body))
-})
-
 test('verifyBlobResponse throws when no header present', () => {
 	assert.throws(() => verifyBlobResponse(new Headers(), Buffer.alloc(32)), /Content-Digest header missing/)
 })

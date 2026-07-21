@@ -40,7 +40,7 @@ closure — no classes, no `this`.
 
 ```ts
 interface FetchHashedBlacklistOptions {
-  url?: string                 // default: HashUrl.ario
+  url?: string                 // default: HashUrl.arweave
   refreshIntervalMs?: number   // default 5*60_000; pass 0 to disable
   fetchImpl?: typeof fetch     // for tests / custom transports
 }
@@ -59,21 +59,15 @@ interface HashedBlacklist {
 | Export | Value |
 |--------|-------|
 | `ENTRY_BYTES` | `32` |
-| `HashUrl.ario` | `https://hashes_shepherd.ar.io` |
 | `HashUrl.arweave` | `https://hashes_shepherd.arweave.net` |
-| `HashUrl.test` | `https://test-hashes_shepherd.ar.io` (testing only) |
-
-`HashUrl` is a convenience map of presets, not a closed set — `url` accepts
-any string. See [Using your own gateway](../../README.md#using-your-own-gateway)
-for the ArNS / `Content-Digest` caveats when pointing at a self-hosted gateway.
+| `HashUrl.test` | `https://test-hashes_shepherd.arweave.net` (testing only) |
 
 ### Lower-level exports (rarely needed)
 
 - `binarySearch(sorted: Buffer, needle: Buffer): boolean` — search a sorted
   32-byte-record blob you obtained out-of-band.
 - `verifyBlobResponse(headers: Headers, body?: Buffer): string` — reads the
-  `Content-Digest` from a Response (prefers the standard header, falls back
-  to `x-arweave-tag-content-digest`); when `body` is supplied, also validates
+  `Content-Digest` from a Response; when `body` is supplied, also validates
   shape (non-empty, multiple of 32) and that `sha256(body)` matches the
   digest's `sha-256` component. Returns the normalized digest string.
 

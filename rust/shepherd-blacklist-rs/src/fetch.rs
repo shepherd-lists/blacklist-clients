@@ -16,7 +16,7 @@ pub struct FetchHashedBlacklistOptions {
 impl Default for FetchHashedBlacklistOptions {
     fn default() -> Self {
         Self {
-            url: HashUrl::ARIO.to_string(),
+            url: HashUrl::ARWEAVE.to_string(),
             refresh_interval: Duration::from_secs(5 * 60),
         }
     }

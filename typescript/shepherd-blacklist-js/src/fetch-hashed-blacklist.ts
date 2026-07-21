@@ -24,7 +24,7 @@ export interface HashedBlacklist {
  * source on that interval until `stop()` is called.
  */
 export const fetchHashedBlacklist = async (options: FetchHashedBlacklistOptions = {}): Promise<HashedBlacklist> => {
-	const url = options.url ?? HashUrl.ario
+	const url = options.url ?? HashUrl.arweave
 	const fetchImpl = options.fetchImpl ?? fetch
 	const refreshIntervalMs = options.refreshIntervalMs ?? 5 * 60_000
 

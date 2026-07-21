@@ -4,9 +4,8 @@ export const ENTRY_BYTES = 32
 
 /** hashlist urls */
 export const HashUrl = {
-	ario: 'https://hashes_shepherd.ar.io',
 	arweave: 'https://hashes_shepherd.arweave.net',
-	test: 'https://test-hashes_shepherd.ar.io', // testing only
+	test: 'https://test-hashes_shepherd.arweave.net', // testing only
 }
 
 /**
@@ -21,7 +20,7 @@ export const txidToDigest = (txid: string): Buffer => {
 	return createHash('sha256').update(raw).digest()
 }
 
-/** binary search of a 32-byte-record sorted blob. needle must be 32 bytes. */
+/** binary search of a 32-byte-record sorted blob (published is always sorted). */
 export const binarySearch = (sorted: Buffer, needle: Buffer): boolean => {
 	if (needle.length !== ENTRY_BYTES) throw new Error(`needle must be ${ENTRY_BYTES} bytes (got ${needle.length})`)
 	let lo = 0

@@ -10,7 +10,7 @@
 start_link() -> start_link(#{}).
 
 %% Opts: #{url => string(), refresh_interval_ms => non_neg_integer()}.
-%% Defaults: url => hash_url(ario), refresh_interval_ms => 300_000.
+%% Defaults: url => hash_url(arweave), refresh_interval_ms => 300_000.
 %% Returns once the initial GET has been fetched and verified.
 start_link(Opts) when is_map(Opts) ->
     shepherd_blacklist_srv:start_link(Opts).
